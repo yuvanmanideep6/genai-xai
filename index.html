@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAI & Synthetic Data: A Winning Project</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 2rem; background-color: #f8f9fa; color: #343a40; }
+        .container { max-width: 1000px; margin: auto; padding: 2rem; background-color: #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-radius: 15px; }
+        h1 { text-align: center; color: #007bff; margin-bottom: 0.5rem; font-weight: 700; }
+        h2 { border-bottom: 3px solid #007bff; padding-bottom: 0.5rem; margin-top: 2rem; color: #343a40; font-weight: 600; }
+        p { line-height: 1.7; color: #6c757d; }
+        .button-container { text-align: center; margin-bottom: 2rem; }
+        .cta-button { background-color: #28a745; color: white; padding: 15px 30px; font-size: 1.1rem; border: none; border-radius: 8px; cursor: pointer; transition: background-color 0.3s, transform 0.1s; font-weight: 600; }
+        .cta-button:hover { background-color: #218838; transform: translateY(-2px); }
+        .plot-container { text-align: center; margin: 3rem 0; }
+        img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .loading { display: none; text-align: center; margin-top: 2rem; color: #777; font-style: italic; }
+        .highlight { color: #007bff; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gen AI & XAI in Action</h1>
+        <p class="text-center">This project demonstrates a powerful combination of **Generative AI** and **Explainable AI** to diagnose and understand model behavior. Click the button to see the analysis unfold.</p>
+        <div class="button-container">
+            <button class="cta-button" onclick="runAnalysis()">Start Full Analysis</button>
+        </div>
+        
+        <div class="loading" id="loading-message">
+            <p>Running the simulation and analysis...</p>
+        </div>
+
+        <div id="results" style="display: none;">
+            <hr>
+            <h2>1. Synthetic Data Generation: The Outlier's Origin</h2>
+            <p>We've created a dataset with a clear linear trend and intentionally introduced a significant outlier to challenge our model.</p>
+            <div class="plot-container"><img id="plot1"></div>
+
+            <hr>
+            <h2>2. The Global Model: A Black Box in Action</h2>
+            <p>A linear regression model is trained on the data. Notice how the <span class="highlight">Global Linear Regression Line</span> attempts to find a best fit, but the outlier pulls it slightly away from the main trend.</p>
+            <div class="plot-container"><img id="plot2"></div>
+            
+            <hr>
+            <h2>3. LIME Explanation: The Local Truth</h2>
+            <p>LIME provides a local, human-interpretable explanation. The plot shows us how the <span class="highlight">'x' feature is the key factor</span> influencing the model's output for this specific point.</p>
+            <div class="plot-container"><img id="plot3"></div>
+            
+            <hr>
+            <h2>4. The Big Reveal: Global vs. Local Insight</h2>
+            <p>This final plot contrasts the **Global Linear Regression Model** (the orange line) with **LIME's Local Approximation** (the purple dashed line) around the outlier, demonstrating how XAI can explain a complex model's specific decisions.</p>
+            <div class="plot-container"><img id="plot4"></div>
+        </div>
+    </div>
+    
+    <script>
+        async function runAnalysis() {
+            document.getElementById('loading-message').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            try {
+                const response = await fetch('/run-analysis');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                const plots = await response.json();
+    
+                if (plots.error) {
+                    throw new Error(`Backend Error: ${plots.error}`);
+                }
+                
+                document.getElementById('plot1').src = 'data:image/png;base64,' + plots.data_with_outlier;
+                document.getElementById('plot2').src = 'data:image/png;base64,' + plots.model_fit;
+                document.getElementById('plot3').src = 'data:image/png;base64,' + plots.lime_explanation;
+                document.getElementById('plot4').src = 'data:image/png;base64,' + plots.global_vs_local;
+                
+            } catch (error) {
+                console.error("An error occurred during analysis:", error);
+                alert(`Analysis Failed: ${error.message}. Please check the console for details.`);
+            } finally {
+                document.getElementById('loading-message').style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
